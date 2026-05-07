@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Student Matrix - FaceAttend.ai{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 80px);
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 40px 30px;
+        gap: 40px;
+    }
+
+    .admin-sidebar {
+        position: sticky;
+        top: 120px;
+        height: min-content;
+        padding: 30px 20px;
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        background: var(--surface);
+    }
+
+    .admin-sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .sidebar-label {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 25px;
+        padding: 0 15px;
+        font-weight: 700;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 20px;
+        border-radius: 12px;
+        color: var(--text-dim);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-bottom: 8px;
+        font-weight: 600;
+        border: 1px solid transparent;
+    }
+
+    .nav-link:hover, .nav-link.active {
+        background: var(--glass);
+        color: var(--primary);
+        border-color: var(--glass-border);
+    }
+
+    .nav-link i { width: 20px; text-align: center; }
+
+    .data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 30px;
+    }
+
+    .data-table th {
+        text-align: left;
+        padding: 15px 25px;
+        color: var(--text-dim);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        border-bottom: 1.5px solid var(--glass-border);
+        font-weight: 700;
+    }
+
+    .data-table td {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--glass-border);
+        font-size: 0.95rem;
+    }
+
+    .user-avatar-large {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: var(--glass);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1.25rem;
+        border: 1px solid var(--glass-border);
+    }
+
+    .dept-pill {
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    @media (max-width: 1024px) {
+        .admin-layout {
+            grid-template-columns: 1fr;
+            padding: 20px;
+        }
+
+        .admin-sidebar {
+            position: relative;
+            top: 0;
+            padding: 20px;
+        }
+
+        .admin-sidebar nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .sidebar-label { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout animate__animated animate__fadeIn">
+    <aside class="admin-sidebar glass-panel">
+        <p class="sidebar-label">System Control</p>
+        <nav>
+            <a href="{% url 'admin_dashboard' %}" class="nav-link"><i class="fas fa-chart-line"></i> Monitoring</a>
+            <a href="{% url 'admin_users' %}" class="nav-link active"><i class="fas fa-users-gear"></i> Student Matrix</a>
+            <a href="{% url 'admin_settings' %}" class="nav-link"><i class="fas fa-sliders"></i> Global Config</a>
+            <a href="{% url 'register' %}" class="nav-link"><i class="fas fa-user-plus"></i> Student Enrollment</a>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                <a href="{% url 'logout' %}" class="nav-link" style="color: var(--error);"><i class="fas fa-power-off"></i> Terminate Session</a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="admin-content">
+        <header style="margin-bottom: 50px;">
+            <h1 style="font-size: 2.5rem; letter-spacing: -0.5px;">Student <span class="text-gradient">Matrix</span></h1>
+            <p style="color: var(--text-dim); font-size: 1rem; margin-top: 5px;">Manage all authorized student profiles.</p>
+        </header>
+
+        <div class="glass-panel" style="padding: 40px;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">Student Profile</th>
+                        <th style="width: 20%;">Student ID</th>
+                        <th style="width: 15%;">Department</th>
+                        <th style="width: 15%;">Neural Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in users %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 18px;">
+                                <div class="user-avatar-large"><i class="fas fa-fingerprint"></i></div>
+                                <div>
+                                    <div style="font-weight: 700; font-size: 1.05rem;">{{ student.full_name }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-dim);">Joined {{ student.created_at|date:"M d, Y" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">{{ student.student_id }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-dim);">{{ student.email }}</div>
+                        </td>
+                        <td><span class="dept-pill">{{ student.department }}</span></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></div>
+                                <span style="font-size: 0.85rem; font-weight: 600;">ENCODED</span>
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                                <a href="{% url 'admin_edit_user' user_id=student.id %}" class="btn btn-glass" style="padding: 10px;" title="Edit Student">
+                                    <i class="fas fa-user-pen"></i>
+                                </a>
+                                <a href="{% url 'admin_student_attendance' student_id=student.id %}" class="btn btn-glass" style="padding: 10px;" title="View History">
+                                    <i class="fas fa-barcode"></i>
+                                </a>
+                                <a href="{% url 'delete_user' user_id=student.id %}" class="btn btn-glass" style="padding: 10px; color: var(--error);" title="Delete Profile">
+                                    <i class="fas fa-trash-can"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 100px; color: var(--text-dim);">
+                            <i class="fas fa-users-slash" style="font-size: 3rem; display: block; margin-bottom: 20px; opacity: 0.3;"></i>
+                            No student profiles detected in the database.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

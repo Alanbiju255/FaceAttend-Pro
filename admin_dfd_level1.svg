@@ -1,0 +1,102 @@
+<svg width="1000" height="600" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="white"/>
+  
+  <!-- Styling -->
+  <style>
+    .line { stroke: black; stroke-width: 1.5; fill: none; }
+    .shape { stroke: black; stroke-width: 1.5; fill: white; }
+    .text { font-family: Arial, sans-serif; font-size: 14px; text-anchor: middle; fill: black; }
+    .label { font-family: Arial, sans-serif; font-size: 11px; fill: black; }
+  </style>
+
+  <!-- Markers for Arrows -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+      <polygon points="10 0, 10 7, 0 3.5" transform="rotate(180 5 3.5)" />
+    </marker>
+    <marker id="arrowhead-end" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" />
+    </marker>
+  </defs>
+
+  <!-- 1. External Entity: Admin (Square) -->
+  <rect x="50" y="250" width="120" height="60" class="shape" />
+  <text x="110" y="285" class="text">Administrator</text>
+
+  <!-- 2. Process: Login (Circle) -->
+  <circle cx="280" cy="280" r="50" class="shape" />
+  <text x="280" y="285" class="text">Login</text>
+
+  <!-- 3. Central Process: Admin Dashboard (Circle) -->
+  <circle cx="500" cy="280" r="70" class="shape" />
+  <text x="500" y="275" class="text">Admin</text>
+  <text x="500" y="295" class="text">Dashboard</text>
+
+  <!-- 4. Data Store: Users (Open Rectangle) -->
+  <polyline points="220,150 220,200 340,200 340,150" class="line" />
+  <text x="280" y="180" class="text">Admin Table</text>
+
+  <!-- 5. Processes Branching Out -->
+  <!-- 5.1 Add Student -->
+  <circle cx="500" cy="80" r="45" class="shape" />
+  <text x="500" y="85" class="text">Register</text>
+  <text x="500" y="100" class="text" style="font-size: 10px;">ID & Face</text>
+
+  <!-- 5.2 View Attendance -->
+  <circle cx="700" cy="180" r="45" class="shape" />
+  <text x="700" y="185" class="text">Attendance</text>
+  <text x="700" y="200" class="text" style="font-size: 10px;">Monitoring</text>
+
+  <!-- 5.3 System Settings -->
+  <circle cx="700" cy="380" r="45" class="shape" />
+  <text x="700" y="385" class="text">System</text>
+  <text x="700" y="400" class="text" style="font-size: 10px;">Settings</text>
+
+  <!-- 5.4 Manage Students -->
+  <circle cx="500" cy="480" r="45" class="shape" />
+  <text x="500" y="485" class="text">Manage</text>
+  <text x="500" y="500" class="text" style="font-size: 10px;">Students</text>
+
+  <!-- 6. Data Stores (Right Side) -->
+  <!-- Student DB -->
+  <polyline points="850,50 850,110 970,110 970,50" class="line" />
+  <text x="910" y="85" class="text">Student DB</text>
+
+  <!-- Attendance Logs -->
+  <polyline points="850,150 850,210 970,210 970,150" class="line" />
+  <text x="910" y="185" class="text">Logs Table</text>
+
+  <!-- Settings Config -->
+  <polyline points="850,350 850,410 970,410 970,350" class="line" />
+  <text x="910" y="385" class="text">Config Table</text>
+
+  <!-- FLOWS (Lines & Arrows) -->
+  <!-- Admin to Login -->
+  <line x1="170" y1="280" x2="230" y2="280" class="line" marker-end="url(#arrowhead-end)" />
+  <text x="200" y="270" class="label">uname/pword</text>
+
+  <!-- Login to Admin Table -->
+  <line x1="280" y1="230" x2="280" y2="210" class="line" marker-end="url(#arrowhead-end)" />
+  <text x="310" y="225" class="label">verify</text>
+
+  <!-- Login to Dashboard -->
+  <line x1="330" y1="280" x2="430" y2="280" class="line" marker-end="url(#arrowhead-end)" />
+  <text x="380" y="270" class="label">valid</text>
+
+  <!-- Dashboard to Processes -->
+  <line x1="500" y1="210" x2="500" y2="135" class="line" marker-end="url(#arrowhead-end)" />
+  <line x1="555" y1="235" x2="665" y2="195" class="line" marker-end="url(#arrowhead-end)" />
+  <line x1="555" y1="325" x2="665" y2="365" class="line" marker-end="url(#arrowhead-end)" />
+  <line x1="500" y1="350" x2="500" y2="435" class="line" marker-end="url(#arrowhead-end)" />
+
+  <!-- Processes to Data Stores -->
+  <line x1="545" y1="80" x2="840" y2="80" class="line" marker-end="url(#arrowhead-end)" />
+  <text x="700" y="75" class="label">face_encoding</text>
+
+  <line x1="745" y1="180" x2="840" y2="180" class="line" marker-end="url(#arrowhead-end)" />
+  <text x="795" y="175" class="label" style="text-anchor:end">fetch logs</text>
+
+  <line x1="745" y1="380" x2="840" y2="380" class="line" marker-end="url(#arrowhead-end)" />
+
+</svg>

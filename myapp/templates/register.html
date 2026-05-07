@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Register - FaceAttend.ai{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        padding: 0 10%;
+        align-items: start;
+        margin-bottom: 60px;
+    }
+
+    .register-card {
+        padding: clamp(20px, 5vw, 50px);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 992px) {
+        .register-grid {
+            grid-template-columns: 1fr;
+            padding: 0 20px;
+        }
+
+        .capture-panel {
+            position: relative;
+            top: 0;
+            order: -1; /* Show camera first on mobile */
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.85rem;
+        color: var(--text-dim);
+        font-weight: 500;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    select.form-control option {
+        background-color: var(--surface, #1e293b);
+        color: var(--text-main, #ffffff);
+    }
+    
+    select.form-control {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1em;
+        padding-right: 2.5rem;
+    }
+
+    .capture-panel {
+        text-align: center;
+        padding: 40px;
+        position: sticky;
+        top: 120px;
+    }
+
+    .camera-placeholder {
+        width: 100%;
+        aspect-ratio: 4/3;
+        background: #000;
+        border-radius: 20px;
+        border: 2px dashed var(--glass-border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .camera-placeholder:hover {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.05);
+    }
+
+    #video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: none; }
+    #previewImg { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; display: none; z-index: 10; }
+
+    .scan-line {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--primary);
+        box-shadow: 0 0 10px var(--primary);
+        display: none;
+        z-index: 11;
+        animation: scan 3s linear infinite;
+    }
+
+    @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-grid animate__animated animate__fadeIn">
+    <!-- Form Side -->
+    <div class="register-card glass-panel">
+        <h2 class="text-gradient" style="margin-bottom: 10px;">{{ settings.registration_title }}</h2>
+        <p style="color: var(--text-dim); margin-bottom: 30px;">{{ settings.registration_subtitle }}</p>
+
+        <form id="registerForm" method="POST">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="fullname" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="john@company.com" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                    <label>Student ID</label>
+                    <input type="text" name="student_id" class="form-control" placeholder="STU001" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <select name="department" class="form-control" required>
+                    <option value="" disabled selected>Select Department</option>
+                    {% for dept in settings.get_departments %}
+                        <option value="{{ dept }}">{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% for field in settings.get_custom_fields %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                <input type="{{ field.type }}" name="{{ field.name }}" class="form-control" placeholder="Enter {{ field.label }}" {% if field.required %}required{% endif %}>
+            </div>
+            {% endfor %}
+
+            <div class="form-group">
+                <label>Security Password</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <!-- Hidden field for face image filename -->
+            <input type="hidden" name="face_image_data" id="faceImageInput" required>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 16px; margin-top: 20px;" disabled title="Please capture your face first">
+                Initialize Profile <i class="fas fa-microchip"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Capture Side -->
+    <div class="capture-panel glass-panel">
+        <h3 style="margin-bottom: 20px;">Face Enrollment</h3>
+        <div class="camera-placeholder" id="cameraLauncher">
+            <div id="initText">
+                <i class="fas fa-camera" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+                <p>Click to open Camera</p>
+                <p style="font-size: 0.8rem; color: var(--text-dim);">Neural features will be extracted</p>
+            </div>
+            <video id="video" autoplay muted></video>
+            <img id="previewImg" src="">
+            <div class="scan-line" id="scanLine"></div>
+            <canvas id="canvas" style="display:none;"></canvas>
+        </div>
+        
+        <div id="captureControls" style="display: none; margin-top: 25px;">
+            <button id="captureBtn" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                <i class="fas fa-expand"></i> Capture Neural Matrix
+            </button>
+            <p id="captureStatus" style="margin-top: 15px; font-size: 0.85rem; color: var(--text-dim);">Ready for capture</p>
+        </div>
+
+        <div id="retakeBtn" style="display: none; margin-top: 25px;">
+            <button class="btn btn-glass" style="width: 100%; justify-content: center;" onclick="resetCamera()">
+                <i class="fas fa-rotate"></i> Retake Enrollment
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const launcher = document.getElementById('cameraLauncher');
+    const initText = document.getElementById('initText');
+    const video = document.getElementById('video');
+    const captureControls = document.getElementById('captureControls');
+    const captureBtn = document.getElementById('captureBtn');
+    const captureStatus = document.getElementById('captureStatus');
+    const previewImg = document.getElementById('previewImg');
+    const scanLine = document.getElementById('scanLine');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const faceInput = document.getElementById('faceImageInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const canvas = document.getElementById('canvas');
+    let stream = null;
+
+    launcher.addEventListener('click', async () => {
+        if (stream) return;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+            video.srcObject = stream;
+            video.style.display = 'block';
+            initText.style.display = 'none';
+            captureControls.style.display = 'block';
+            scanLine.style.display = 'block';
+            captureStatus.textContent = "Position your face in the center";
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Camera Access Denied', text: 'Please enable camera permissions.', background: '#1e293b', color: '#fff' });
+        }
+    });
+
+    captureBtn.addEventListener('click', () => {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0);
+        
+        canvas.toBlob(blob => {
+            const formData = new FormData();
+            formData.append('face_image', blob, 'enroll.jpg');
+            
+            captureBtn.disabled = true;
+            captureBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            fetch('/save-face-capture/', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    previewImg.src = canvas.toDataURL('image/jpeg');
+                    previewImg.style.display = 'block';
+                    video.style.display = 'none';
+                    scanLine.style.display = 'none';
+                    captureControls.style.display = 'none';
+                    retakeBtn.style.display = 'block';
+                    faceInput.value = data.filename;
+                    submitBtn.disabled = false;
+                    submitBtn.title = "Profile ready for initialization";
+                    captureStatus.textContent = "Neural matrix verified";
+                    captureStatus.style.color = "var(--success)";
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Enrollment Error', text: data.message });
+                    resetCamera();
+                }
+            });
+        }, 'image/jpeg', 0.95);
+    });
+
+    function resetCamera() {
+        previewImg.style.display = 'none';
+        video.style.display = 'block';
+        scanLine.style.display = 'block';
+        captureControls.style.display = 'block';
+        retakeBtn.style.display = 'none';
+        captureBtn.disabled = false;
+        captureBtn.innerHTML = '<i class="fas fa-expand"></i> Capture Neural Matrix';
+        faceInput.value = "";
+        submitBtn.disabled = true;
+        captureStatus.textContent = "Ready for capture";
+        captureStatus.style.color = "var(--text-dim)";
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        
+        fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(res => res.text())
+        .then(text => {
+            Swal.fire({
+                icon: 'success',
+                title: 'Operation Successful',
+                text: text,
+                background: '#1e293b',
+                color: '#fff'
+            }).then(() => {
+                window.location.href = "{% url 'login' %}";
+            });
+        });
+    });
+</script>
+{% endblock %}

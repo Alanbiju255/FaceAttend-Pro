@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Student Timeline - FaceAttend.ai{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 80px);
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 40px 30px;
+        gap: 40px;
+    }
+
+    .admin-sidebar {
+        position: sticky;
+        top: 120px;
+        height: min-content;
+        padding: 30px 20px;
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        background: var(--surface);
+    }
+
+    .admin-sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .sidebar-label {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 25px;
+        padding: 0 15px;
+        font-weight: 700;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 20px;
+        border-radius: 12px;
+        color: var(--text-dim);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-bottom: 8px;
+        font-weight: 600;
+        border: 1px solid transparent;
+    }
+
+    .nav-link:hover, .nav-link.active {
+        background: var(--glass);
+        color: var(--primary);
+        border-color: var(--glass-border);
+    }
+
+    .nav-link i { width: 20px; text-align: center; }
+
+    .attendance-card { padding: 40px; }
+
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+        margin-top: 40px;
+    }
+
+    .timeline:before {
+        content: "";
+        position: absolute;
+        left: 31px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, transparent, var(--glass-border), transparent);
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-left: 80px;
+        margin-bottom: 40px;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: 20px;
+        top: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 4px solid var(--primary);
+        box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .timeline-content {
+        background: var(--glass);
+        padding: 24px 30px;
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        transition: all 0.3s ease;
+    }
+
+    .timeline-content:hover { transform: translateX(10px); background: rgba(255,255,255,0.06); }
+
+    .heatmap-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        margin-top: 30px;
+    }
+
+    .day-cell {
+        aspect-ratio: 1;
+        border-radius: 6px;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+    }
+
+    .day-cell.active { background: var(--primary); opacity: 0.6; box-shadow: 0 0 8px var(--primary-glow); }
+
+    @media (max-width: 1024px) {
+        .admin-layout {
+            grid-template-columns: 1fr;
+            padding: 20px;
+        }
+
+        .admin-sidebar {
+            position: relative;
+            top: 0;
+            padding: 20px;
+        }
+
+        .admin-sidebar nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .sidebar-label { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout animate__animated animate__fadeIn">
+    <aside class="admin-sidebar glass-panel">
+        <p class="sidebar-label">System Control</p>
+        <nav>
+            <a href="{% url 'admin_dashboard' %}" class="nav-link"><i class="fas fa-chart-line"></i> Monitoring</a>
+            <a href="{% url 'admin_users' %}" class="nav-link active"><i class="fas fa-users-gear"></i> Student Matrix</a>
+            <a href="{% url 'admin_settings' %}" class="nav-link"><i class="fas fa-sliders"></i> Global Config</a>
+            <a href="{% url 'register' %}" class="nav-link"><i class="fas fa-user-plus"></i> Student Enrollment</a>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                <a href="{% url 'logout' %}" class="nav-link" style="color: var(--error);"><i class="fas fa-power-off"></i> Terminate Session</a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="admin-content">
+        <header style="margin-bottom: 50px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <a href="{% url 'admin_users' %}" style="color: var(--text-dim); text-decoration: none; font-size: 0.85rem; display: block; margin-bottom: 10px;">
+                    <i class="fas fa-arrow-left"></i> Back to Student Matrix
+                </a>
+                <h1 style="font-size: 2.5rem; letter-spacing: -0.5px;">Student <span class="text-gradient">Timeline</span></h1>
+                <p style="color: var(--text-dim); font-size: 1rem; margin-top: 5px;">Temporal logs for <strong>{{ student.full_name }}</strong></p>
+            </div>
+        </header>
+
+        <div class="attendance-card glass-panel section-animate">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;">
+                <h3 style="font-size: 1.25rem;">Activity Heatmap</h3>
+                <span style="font-size: 0.8rem; color: var(--text-dim);">Last 30 Days</span>
+            </div>
+
+            <div class="heatmap-grid">
+                {% for i in range_30 %}
+                    <div class="day-cell {% if i in active_days %}active{% endif %}" title="Activity Detected"></div>
+                {% endfor %}
+            </div>
+
+            <div class="timeline">
+                {% for attendance in attendances %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                                <div>
+                                    <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-main); display: block; margin-bottom: 5px;">
+                                        {{ attendance.timestamp|date:"H:i:s" }}
+                                    </span>
+                                    <span style="font-size: 0.8rem; color: var(--text-dim); background: var(--surface); padding: 4px 10px; border-radius: 6px;">
+                                        {{ attendance.timestamp|date:"M d, Y" }}
+                                    </span>
+                                </div>
+                                <a href="{% url 'delete_attendance' attendance.id %}" class="btn btn-glass" style="padding: 8px 12px; color: var(--error); border-color: rgba(239, 68, 68, 0.2);" title="Delete Record">
+                                    <i class="fas fa-trash-can"></i>
+                                </a>
+                            </div>
+                            <p style="color: var(--text-dim); font-size: 0.9rem; margin-top: 12px;">
+                                <i class="fas fa-barcode" style="margin-right: 8px;"></i> Session Authenticated via Sentinel Neural Engine
+                            </p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div style="text-align: center; padding: 60px; color: var(--text-dim);">
+                        <i class="fas fa-hourglass-start" style="font-size: 2.5rem; display: block; margin-bottom: 15px; opacity: 0.3;"></i>
+                        No temporal records found for this student.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

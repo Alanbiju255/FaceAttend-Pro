@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Global Config - FaceAttend.ai{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 80px);
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 40px 30px;
+        gap: 40px;
+    }
+
+    .admin-sidebar {
+        position: sticky;
+        top: 120px;
+        height: min-content;
+        padding: 30px 20px;
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        background: var(--surface);
+    }
+
+    .admin-sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .sidebar-label {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 25px;
+        padding: 0 15px;
+        font-weight: 700;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 20px;
+        border-radius: 12px;
+        color: var(--text-dim);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-bottom: 8px;
+        font-weight: 600;
+        border: 1px solid transparent;
+    }
+
+    .nav-link:hover, .nav-link.active {
+        background: var(--glass);
+        color: var(--primary);
+        border-color: var(--glass-border);
+    }
+
+    .nav-link i { width: 20px; text-align: center; }
+
+    .config-card {
+        padding: 50px;
+        max-width: 900px;
+    }
+
+    .form-group { margin-bottom: 30px; }
+    .form-group label {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 0.8rem;
+        color: var(--text-dim);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 16px 20px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid var(--glass-border);
+        border-radius: 14px;
+        color: var(--text-main);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus { outline: none; border-color: var(--primary); background: rgba(255,255,255,0.07); }
+
+    .toggle-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 25px;
+        background: rgba(255,255,255,0.02);
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        margin-bottom: 30px;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 54px;
+        height: 28px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background-color: var(--glass-border);
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(26px); }
+
+    @media (max-width: 1024px) {
+        .admin-layout {
+            grid-template-columns: 1fr;
+            padding: 20px;
+        }
+
+        .admin-sidebar {
+            position: relative;
+            top: 0;
+            padding: 20px;
+        }
+
+        .admin-sidebar nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .sidebar-label { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout animate__animated animate__fadeIn">
+    <aside class="admin-sidebar glass-panel">
+        <p class="sidebar-label">System Control</p>
+        <nav>
+            <a href="{% url 'admin_dashboard' %}" class="nav-link"><i class="fas fa-chart-line"></i> Monitoring</a>
+            <a href="{% url 'admin_users' %}" class="nav-link"><i class="fas fa-users-gear"></i> Student Matrix</a>
+            <a href="{% url 'admin_settings' %}" class="nav-link active"><i class="fas fa-sliders"></i> Global Config</a>
+            <a href="{% url 'register' %}" class="nav-link"><i class="fas fa-user-plus"></i> Student Enrollment</a>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                <a href="{% url 'logout' %}" class="nav-link" style="color: var(--error);"><i class="fas fa-power-off"></i> Terminate Session</a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="admin-content">
+        <header style="margin-bottom: 50px;">
+            <h1 style="font-size: 2.5rem; letter-spacing: -0.5px;">Global <span class="text-gradient">Config</span></h1>
+            <p style="color: var(--text-dim); font-size: 1rem; margin-top: 5px;">Configure neural network parameters and protocols.</p>
+        </header>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div style="background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 20px; border-radius: 16px; margin-bottom: 40px; border: 1px solid var(--success); font-weight: 500;">
+                    <i class="fas fa-shield-check" style="margin-right: 12px;"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="config-card glass-panel">
+            <form method="POST">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                    <div class="form-group">
+                        <label>Admin Protocol Email</label>
+                        <input type="email" name="admin_email" class="form-control" value="{{ settings.admin_email }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>SMTP Relay Server</label>
+                        <input type="text" name="smtp_server" class="form-control" value="{{ settings.smtp_server }}" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+                    <div class="form-group">
+                        <label>Comm Port</label>
+                        <input type="number" name="smtp_port" class="form-control" value="{{ settings.smtp_port }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Relay Auth User</label>
+                        <input type="text" name="smtp_user" class="form-control" value="{{ settings.smtp_user }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Relay Auth Token</label>
+                    <input type="password" name="smtp_password" class="form-control" value="{{ settings.smtp_password }}" placeholder="••••••••">
+                </div>
+
+                <div class="toggle-group">
+                    <div>
+                        <h4 style="font-size: 1.1rem; font-weight: 700;">Deploy Daily Reports</h4>
+                        <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px;">Automatically transmit neural logs to all active students.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" name="enable_reports" {% if settings.enable_reports %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div style="margin-top: 50px; border-top: 1px solid var(--glass-border); padding-top: 40px; margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 25px;">Student Enrollment Configuration</h3>
+                    <div class="form-group">
+                        <label>Enrollment Title</label>
+                        <input type="text" name="registration_title" class="form-control" value="{{ settings.registration_title }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Enrollment Subtitle</label>
+                        <textarea name="registration_subtitle" class="form-control" rows="2" style="resize: none;">{{ settings.registration_subtitle }}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Available Departments (Comma Separated)</label>
+                        <input type="text" name="registration_departments" class="form-control" value="{{ settings.registration_departments }}" placeholder="Computer Science, Engineering, Arts...">
+                        <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 8px;">
+                            <i class="fas fa-info-circle"></i> These options will appear in the registration and student edit dropdowns.
+                        </p>
+                    </div>
+
+                    <!-- Custom Fields Builder -->
+                    <div style="margin-top: 40px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h4 style="font-size: 1.1rem; font-weight: 700;">Custom Enrollment Fields</h4>
+                            <button type="button" class="btn btn-glass" onclick="addCustomField()" style="padding: 8px 16px; font-size: 0.85rem;">
+                                <i class="fas fa-plus"></i> Add Field
+                            </button>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px;">
+                            Dynamically add new inputs to the enrollment and profile forms.
+                        </p>
+                        
+                        <div id="customFieldsContainer" style="display: flex; flex-direction: column; gap: 15px;">
+                            <!-- Fields rendered via JS -->
+                        </div>
+                        
+                        <input type="hidden" name="custom_fields" id="customFieldsJson" value="{{ settings.custom_fields|escape }}">
+                    </div>
+                </div>
+
+                <div style="margin-top: 50px; border-top: 1px solid var(--glass-border); padding-top: 40px; display: flex; align-items: center; gap: 20px;">
+                    <button type="submit" class="btn btn-primary" style="padding: 16px 45px; font-size: 1rem;">
+                        <i class="fas fa-save"></i> Synchronize Protocols
+                    </button>
+                    <div style="font-size: 0.8rem; color: var(--text-dim); max-width: 300px;">
+                        <i class="fas fa-info-circle"></i> Changes are propagated instantly across the network clusters.
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let customFields = [];
+    try {
+        const val = document.getElementById('customFieldsJson').value;
+        if(val) customFields = JSON.parse(val);
+    } catch(e) { console.error("Error parsing custom fields", e); }
+
+    function renderCustomFields() {
+        const container = document.getElementById('customFieldsContainer');
+        container.innerHTML = '';
+        if (customFields.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 20px; border: 1px dashed var(--glass-border); border-radius: 12px; color: var(--text-dim); font-size: 0.9rem;">No custom fields defined.</div>';
+            return;
+        }
+
+        customFields.forEach((field, index) => {
+            const el = document.createElement('div');
+            el.style.cssText = 'background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 12px; padding: 15px; display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 15px; align-items: center;';
+            el.innerHTML = `
+                <div>
+                    <label style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 5px; display: block;">Field Label/Name</label>
+                    <input type="text" class="form-control" style="padding: 10px;" value="${field.label || ''}" onchange="updateField(${index}, 'label', this.value)" placeholder="e.g. Student Batch" required>
+                </div>
+                <div>
+                    <label style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 5px; display: block;">Input Type</label>
+                    <select class="form-control" style="padding: 10px;" onchange="updateField(${index}, 'type', this.value)">
+                        <option value="text" ${field.type === 'text' ? 'selected' : ''}>Text</option>
+                        <option value="number" ${field.type === 'number' ? 'selected' : ''}>Number</option>
+                        <option value="date" ${field.type === 'date' ? 'selected' : ''}>Date</option>
+                        <option value="email" ${field.type === 'email' ? 'selected' : ''}>Email</option>
+                    </select>
+                </div>
+                <div style="text-align: center;">
+                    <label style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 5px; display: block;">Required</label>
+                    <label class="switch" style="transform: scale(0.8); margin: 0;">
+                        <input type="checkbox" onchange="updateField(${index}, 'required', this.checked)" ${field.required ? 'checked' : ''}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-glass" style="color: var(--error); padding: 10px;" onclick="removeField(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(el);
+        });
+        document.getElementById('customFieldsJson').value = JSON.stringify(customFields);
+    }
+
+    function addCustomField() {
+        customFields.push({ name: 'field_' + Date.now(), label: '', type: 'text', required: false });
+        renderCustomFields();
+    }
+
+    function removeField(index) {
+        customFields.splice(index, 1);
+        renderCustomFields();
+    }
+
+    function updateField(index, key, value) {
+        customFields[index][key] = value;
+        // Also update internal name based on label to make it readable in DB
+        if(key === 'label' && value) {
+            customFields[index].name = value.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        }
+        document.getElementById('customFieldsJson').value = JSON.stringify(customFields);
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCustomFields);
+</script>
+{% endblock %}
